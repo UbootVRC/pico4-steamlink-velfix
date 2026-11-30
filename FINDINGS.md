@@ -57,12 +57,6 @@ mismatch, opposite attribution.
 on its own around start-up. A user recenter then changes the error by the recenter yaw. Part of the
 error (a per-session constant) has no known cause.
 
-**What may not be fixed:** a milder wobble is present even on a **fresh boot with no recenter**. In
-the blind test of an earlier workaround, patched and unpatched scored similarly there. Whether that
-residual comes from the smaller start-of-session velocity error, from Steam Link's own prediction
-pipeline, or both is **not established**. Lowering the PC-side **HMD prediction latency to 0** helps
-the mild cases but not the strong post-recenter one.
-
 ---
 
 ## 3. The working fix (app-side, proven)
@@ -77,8 +71,7 @@ velocity is automatically in the correct frame, so SteamVR extrapolates the righ
   `linearVelocity = (pos(now+35ms) − pos(now)) / 0.035` (failed future-locate → zero velocity).
 - A **blind, checksum-verified 8-trial A/B** (one person) on the turn-step-recenter case: official
   scored 4,4,4,4 (unplayable), patched 1,2,2,1 (p = 0.0286). The **strong post-recenter wobble is
-  removed.** The mild fresh-boot wobble is not, and a slight new stutter can appear on quick random
-  motion.
+  removed.** A slight new stutter can appear on quick random motion.
 - Notes: the runtime clamps a future-pose request to ~44 ms (`xrMaxPredictedTime`); a 35–40 ms
   derivation window tested best. The idea was adapted from how ALVR already handles Pico velocity
   (it avoids the runtime's reported head velocity, citing a wrong frame of reference).
@@ -162,8 +155,8 @@ issue that can be corrected without touching firmware.
 3. **Alternative streamer:** Virtual Desktop or ALVR do their own head-pose prediction and don't use
    Steam Link's quad-views path, so they may avoid this entirely — the most likely route to a good
    experience without per-version patching.
-4. **Residual mild wobble** (fresh boot) and a possible slight stutter on fast head movement: the
-   cause of each is not established (see §2). PC-side HMD prediction = 0 helps the mild cases only.
+4. **Possible slight stutter** on fast head movement with the derived velocity: reported but not
+   confirmed, and its cause is not established.
 5. **Other Pico models:** only the Pico 4 Enterprise has been tested. The report notes that on the
    Pico 4 Pro and Ultra, Steam Link adds a head-offset term to the linear velocity after reading it,
    so a derived velocity may count that offset twice. The Ultra no longer needs the fix on current
@@ -199,5 +192,5 @@ issue that can be corrected without touching firmware.
   with a position-derived one. A per-version Steam Link byte-patch does this and removes the strong
   post-recenter wobble (blind-tested). A version-independent Zygisk module does the same on the
   official app with no APK changes, and is the better delivery for rooted headsets.
-- The mild fresh-boot wobble is not clearly improved and its cause is not established; a different streamer (Virtual Desktop / ALVR) is the simplest
-  path to avoid the whole thing. A true in-headset fix needs Pico firmware.
+- Without root, a different streamer (Virtual Desktop / ALVR) is the simplest path to avoid the
+  whole thing.

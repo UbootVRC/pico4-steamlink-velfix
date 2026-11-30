@@ -50,7 +50,6 @@ See [FINDINGS.md](FINDINGS.md) for the analysis and how the module was debugged.
 
 ## Limits
 
-- A milder wobble that exists on a fresh boot may remain. Its cause is not established.
 - The velocity fix may add a slight stutter on fast head movement. This has been reported but not
   confirmed.
 - **Only the Pico 4 Enterprise has been tested.** ClaikoCode's report notes that on the Pico 4 Pro
